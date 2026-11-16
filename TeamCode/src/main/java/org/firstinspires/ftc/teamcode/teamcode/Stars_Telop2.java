@@ -16,6 +16,8 @@ public class Stars_Telop2 extends OpMode {
     private DcMotor rightBackDrive = null;
     private DcMotor intakeMotor = null;
     private DcMotor launcher = null;
+    private DcMotor intakeMotor2 = null;
+    private DcMotor launcher2 = null;
     private Servo intakeServo = null;
     // Set up a variable for each drive wheel to save power level for telemetry.
     double leftFrontPower;
@@ -26,7 +28,8 @@ public class Stars_Telop2 extends OpMode {
     private static final double SERVO_BACKWARD = 0.6;
     private static final double SERVO_STOP = 0.6;
 
-    private enum IntakeState { STOP, FORWARD, BACKWARD }
+    private enum IntakeState {STOP, FORWARD, BACKWARD}
+
     private IntakeState intakeState = IntakeState.STOP;
     double launcherPower = 0.0;
 
@@ -43,7 +46,9 @@ public class Stars_Telop2 extends OpMode {
         leftBackDrive = hardwareMap.get(DcMotor.class, "left_back_drive");
         rightBackDrive = hardwareMap.get(DcMotor.class, "right_back_drive");
         intakeMotor = hardwareMap.get(DcMotor.class, "intakeMotor");
+        intakeMotor2 = hardwareMap.get(DcMotor.class, "intakeMotor2");
         launcher = hardwareMap.get(DcMotor.class, "launcher");
+        launcher2 = hardwareMap.get(DcMotor.class, "launcher2");
         intakeServo = hardwareMap.get(Servo.class, "intakeServo");
 
         // Drive directions set from the wheel test so positive power drives every wheel forward
@@ -52,7 +57,10 @@ public class Stars_Telop2 extends OpMode {
         leftBackDrive.setDirection(DcMotorSimple.Direction.REVERSE);
         rightBackDrive.setDirection(DcMotorSimple.Direction.FORWARD);
         intakeMotor.setDirection(DcMotor.Direction.FORWARD);
+        intakeMotor2.setDirection(DcMotor.Direction.REVERSE);
         launcher.setDirection(DcMotor.Direction.REVERSE);
+        launcher2.setDirection(DcMotor.Direction.FORWARD);
+
 
         /*
          * Setting zeroPowerBehavior to BRAKE enables a "brake mode". This causes the motor to
@@ -63,7 +71,9 @@ public class Stars_Telop2 extends OpMode {
         leftBackDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         rightBackDrive.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         intakeMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        intakeMotor2.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         launcher.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        launcher2.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         intakeServo.setPosition(SERVO_FORWARD);
 
         telemetry.addData("Status", "Initialized");
@@ -102,7 +112,7 @@ public class Stars_Telop2 extends OpMode {
 
         // Launcher (gamepad2): right bumper toggles on/off
         if (gamepad2.rightBumperWasPressed()) {
-            launcherPower = (launcherPower == 0.0) ? 0.655 : 0.0; //Change *0.a* : 0.0 to change the power of launcher
+            launcherPower = (launcherPower == 0.0) ? 0.70 : 0.0; //Change *0.a* : 0.0 to change the power of launcher
         }
         launcher.setPower(launcherPower);
 
@@ -154,3 +164,4 @@ public class Stars_Telop2 extends OpMode {
         leftBackDrive.setPower(leftBackPower);
         rightBackDrive.setPower(rightBackPower);
     }
+}

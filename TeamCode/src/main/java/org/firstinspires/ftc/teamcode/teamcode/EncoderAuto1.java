@@ -36,7 +36,7 @@ public class EncoderAuto1 extends LinearOpMode {
     static final double COUNTS_PER_DEGREE =
             (Math.PI * TURN_DIAMETER_INCHES / 360.0) * COUNTS_PER_INCH;
 
-    static final double DRIVE_SPEED = 0.5;
+    static final double DRIVE_SPEED = 0.25;
     static final double TURN_SPEED = 0.4;
 
     // ---------------- Mechanism values (from Proto1 TeleOp) ----------------
@@ -59,9 +59,9 @@ public class EncoderAuto1 extends LinearOpMode {
 
         // Same directions as TeleOp: positive power drives every wheel forward
         leftFrontDrive.setDirection(DcMotorSimple.Direction.FORWARD);
-        rightFrontDrive.setDirection(DcMotorSimple.Direction.REVERSE);
+        rightFrontDrive.setDirection(DcMotorSimple.Direction.FORWARD);
         leftBackDrive.setDirection(DcMotorSimple.Direction.REVERSE);
-        rightBackDrive.setDirection(DcMotorSimple.Direction.FORWARD);
+        rightBackDrive.setDirection(DcMotorSimple.Direction.REVERSE);
         intakeMotor.setDirection(DcMotor.Direction.FORWARD);
         launcher.setDirection(DcMotor.Direction.REVERSE);
 
@@ -83,29 +83,32 @@ public class EncoderAuto1 extends LinearOpMode {
 
         waitForStart();
 
-        // ---------------- AUTONOMOUS SEQUENCE (EDIT ME) ----------------
-        // Each move: (inches or degrees, speed, timeout seconds)
-        driveInches(0, DRIVE_SPEED, 5.0);// this is the reason as for why it turns
-        /*sleep(1000);// forward 36"
-        sleep(1000);
-        turnDegrees(90, TURN_SPEED, 4.0);
-        sleep(1000);// turn right 45 degrees (negative = left)
-        driveInches(50, DRIVE_SPEED, 5.0);
-        sleep(1000);
-        sleep(1000);
-        *\
-         */
-        //launchSequence();                      // spin up launcher and feed
+        //driveInches(6, DRIVE_SPEED, 2.0);
 
-        //turnDegrees(-90, TURN_SPEED, 4.0);     // turn back left
-        //strafeInches(12, DRIVE_SPEED, 4.0);    // strafe right 12" (negative = left)
-        //driveInches(-12, DRIVE_SPEED, 4.0);    // back up 12"
+        DcMotor[] ms = {leftFrontDrive, rightFrontDrive, leftBackDrive, rightBackDrive};
+        String[] names = {"LF", "RF", "LB", "RB"};
+        for (int i = 0; i < 4 && opModeIsActive(); i++) {
+            ms[i].setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+            ms[i].setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+            ms[i].setPower(0.3);
+            sleep(1000);
+            ms[i].setPower(0);
+            telemetry.addData(names[i], "%d", ms[i].getCurrentPosition());
+            telemetry.update();
+            sleep(1500);
+        }
 
-        telemetry.addData("Path", "Complete");
-        telemetry.update();
-        sleep(1000);
+        while (opModeIsActive()) {
+            telemetry.addData("Path", "Complete");
+            telemetry.addData("Target", "%7d %7d %7d %7d",
+                    leftFrontDrive.getTargetPosition(), rightFrontDrive.getTargetPosition(),
+                    leftBackDrive.getTargetPosition(), rightBackDrive.getTargetPosition());
+            telemetry.addData("Actual", "%7d %7d %7d %7d",
+                    leftFrontDrive.getCurrentPosition(), rightFrontDrive.getCurrentPosition(),
+                    leftBackDrive.getCurrentPosition(), rightBackDrive.getCurrentPosition());
+            telemetry.update();
+        }
     }
-
     // ---------------- Motion helpers ----------------
 
     /** Drive forward (positive) or backward (negative) by a number of inches. */

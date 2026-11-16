@@ -9,7 +9,7 @@ import com.qualcomm.robotcore.hardware.Servo;
 @TeleOp(name = "Stars_telop", group = "StarterBot")
 public class Stars_telop extends OpMode {
 
-    // Declare OpMode members.
+    // Declare OpMode members. This code is the Version 1 of the code
     private DcMotor leftFrontDrive = null;
     private DcMotor rightFrontDrive = null;
     private DcMotor leftBackDrive = null;
@@ -22,14 +22,14 @@ public class Stars_telop extends OpMode {
     double rightFrontPower;
     double leftBackPower;
     double rightBackPower;
-    double intakeMotorDirection = 1.0;
-    private static final double SERVO_FORWARD = 1.0;
-    private static final double SERVO_BACKWARD = 0.0;
-    private static final double SERVO_STOP = 0.5;
+    private static final double SERVO_FORWARD = 0.3;
+    private static final double SERVO_BACKWARD = 0.6;
+    private static final double SERVO_STOP = 0.6;
 
-    private enum IntakeState { STOP, FORWARD, BACKWARD }
+    private enum IntakeState {STOP, FORWARD, BACKWARD}
+
     private IntakeState intakeState = IntakeState.STOP;
-
+    double launcherPower = 0.0;
 
     @Override
     public void init() {
@@ -53,7 +53,7 @@ public class Stars_telop extends OpMode {
         leftBackDrive.setDirection(DcMotorSimple.Direction.REVERSE);
         rightBackDrive.setDirection(DcMotorSimple.Direction.FORWARD);
         intakeMotor.setDirection(DcMotor.Direction.FORWARD);
-        launcher.setDirection(DcMotor.Direction.FORWARD);
+        launcher.setDirection(DcMotor.Direction.REVERSE);
 
         /*
          * Setting zeroPowerBehavior to BRAKE enables a "brake mode". This causes the motor to
@@ -90,22 +90,20 @@ public class Stars_telop extends OpMode {
         double strafe = gamepad1.left_stick_x;
         double turn = gamepad1.right_stick_x;
 
-        mecanumDrive(forward, strafe, turn);
+        mecanumDrive(turn, strafe, forward);
 
         // Intake motor (gamepad2): right trigger = in, left trigger = out
-        double launcherPower = 0.0;
         double intakeMotorPower = 0.0;
-        if (gamepad2.left_trigger > 0.5) {
-            intakeMotorPower = intakeMotorDirection;
-        }
         if (gamepad2.right_trigger > 0.5) {
-            launcherPower = -0.7;
+            intakeMotorPower = 1.0; //Change this value to 1.0 for max power inward
+        } else if (gamepad2.left_trigger > 0.5) {
+            intakeMotorPower = -1.0; //Change this value to -1.0 for max power outward
         }
         intakeMotor.setPower(intakeMotorPower);
 
         // Launcher (gamepad2): right bumper toggles on/off
         if (gamepad2.rightBumperWasPressed()) {
-            intakeMotorDirection = (intakeMotorDirection == -1.0) ? 1.0 : -1.0;
+            launcherPower = (launcherPower == 0.0) ? 0.855 : 0.0; //Change *0.a* : 0.0 to change the power of launcher
         }
         launcher.setPower(launcherPower);
 

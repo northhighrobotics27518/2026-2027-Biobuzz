@@ -73,8 +73,8 @@ public class Starterbot_Nebula extends OpMode {
      * in the launch() function to only run the windmill servo when the motor is spinning fast
      * enough to make a successful throw.
      */
-    public final int LAUNCHER_TARGET_VELOCITY = 450; //2678 RPM
-    public final int LAUNCHER_MIN_VELOCITY = 1200; //2571 RPM
+    public final int LAUNCHER_TARGET_VELOCITY = 1300; //2678 RPM
+    public final int LAUNCHER_MIN_VELOCITY = 1290; //2571 RPM
 
 
     /*
@@ -230,7 +230,8 @@ public class Starterbot_Nebula extends OpMode {
          * Show motor powers on the Driver Station via telemetry.
          */
         telemetry.addData("Motors", "left (%.2f), right (%.2f)", leftFrontPower, rightFrontPower);
-        telemetry.addData("Triggers", "left (%.2f, right (%.2f)",gamepad1.left_trigger, gamepad1.right_trigger);
+        telemetry.addData("Triggers", "left (%.2f, right (%.2f)",gamepad2.left_trigger, gamepad2.right_trigger);
+        telemetry.addData("Launcher",launcher.getVelocity());
     }
 
     /*
@@ -277,12 +278,15 @@ public class Starterbot_Nebula extends OpMode {
          */
         if (gamepad2.right_bumper) {
             launcher.setVelocity(LAUNCHER_TARGET_VELOCITY);
-            windmillServo.setPower(1);
+            if (launcher.getVelocity() > LAUNCHER_MIN_VELOCITY) {
+                windmillServo.setPower(1);
+            } else {
+                windmillServo.setPower(0);
+            }
         } else {
             launcher.setVelocity(0);
             windmillServo.setPower(0);
         }
-
         /*
          * Here we ask if the driver is currently pressing the right bumper, AND the launcher is
          * spinning fast enough to make a successful shot. If it is, then we will turn on the
