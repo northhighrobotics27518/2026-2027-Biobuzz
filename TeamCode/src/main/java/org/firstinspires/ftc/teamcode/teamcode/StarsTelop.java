@@ -6,8 +6,8 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Servo;
 
-@TeleOp(name = "Stars_telop", group = "StarterBot")
-public class Stars_telop extends OpMode {
+@TeleOp(name = "StarsTelop", group = "StarterBot")
+public class StarsTelop extends OpMode {
 
     // Declare OpMode members. This code is the Version 1 of the code
     private DcMotor leftFrontDrive = null;
