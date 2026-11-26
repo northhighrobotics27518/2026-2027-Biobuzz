@@ -18,7 +18,13 @@ public class Stars_Telop2 extends OpMode {
     private DcMotor launcher = null;
     private DcMotor intakeMotor2 = null;
     private DcMotor launcher2 = null;
-    private Servo intakeServo = null;
+    private Servo stinger = null;
+    private Servo stinger2 = null;
+    private Servo blocker = null;
+    private Servo launchHood = null;
+    private Servo axonLeft = null;
+    private Servo axonMiddle = null;
+    private Servo axonRight = null;
     // Set up a variable for each drive wheel to save power level for telemetry.
     double leftFrontPower;
     double rightFrontPower;
@@ -27,10 +33,15 @@ public class Stars_Telop2 extends OpMode {
     private static final double SERVO_FORWARD = 0.3;
     private static final double SERVO_BACKWARD = 0.6;
     private static final double SERVO_STOP = 0.6;
-
     private enum IntakeState {STOP, FORWARD, BACKWARD}
 
+    private static final double BLOCK_FORWARD = 0.3;
+    private static final double BLOCK_BACKWARD = 0.6;
+    private static final double BLOCK_STOP = 0.6;
+    private enum BlockerState {STOP, FORWARD, BACKWARD}
+
     private IntakeState intakeState = IntakeState.STOP;
+    private BlockerState blockerState = BlockerState.STOP;
     double launcherPower = 0.0;
 
     @Override
@@ -49,13 +60,19 @@ public class Stars_Telop2 extends OpMode {
         intakeMotor2 = hardwareMap.get(DcMotor.class, "intakeMotor2");
         launcher = hardwareMap.get(DcMotor.class, "launcher");
         launcher2 = hardwareMap.get(DcMotor.class, "launcher2");
-        intakeServo = hardwareMap.get(Servo.class, "intakeServo");
+        stinger = hardwareMap.get(Servo.class, "stinger");
+        stinger2 = hardwareMap.get(Servo.class, "stinger2");
+        axonLeft = hardwareMap.get(Servo.class, "axonLeft");
+        axonMiddle = hardwareMap.get(Servo.class, "axonMiddle");
+        axonRight = hardwareMap.get(Servo.class, "axonRight");
+        blocker = hardwareMap.get(Servo.class, "blocker");
+        launchHood = hardwareMap.get(Servo.class, "launchHood");
 
         // Drive directions set from the wheel test so positive power drives every wheel forward
         leftFrontDrive.setDirection(DcMotorSimple.Direction.FORWARD);
         rightFrontDrive.setDirection(DcMotorSimple.Direction.REVERSE);
         leftBackDrive.setDirection(DcMotorSimple.Direction.REVERSE);
-        rightBackDrive.setDirection(DcMotorSimple.Direction.FORWARD);
+        rightBackDrive.setDirection(DcMotorSimple.Direction.REVERSE);
         intakeMotor.setDirection(DcMotor.Direction.FORWARD);
         intakeMotor2.setDirection(DcMotor.Direction.REVERSE);
         launcher.setDirection(DcMotor.Direction.REVERSE);
@@ -74,7 +91,9 @@ public class Stars_Telop2 extends OpMode {
         intakeMotor2.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         launcher.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         launcher2.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        intakeServo.setPosition(SERVO_FORWARD);
+        stinger.setPosition(SERVO_FORWARD);
+        stinger2.setPosition(SERVO_FORWARD);
+        blocker.setPosition(BLOCK_FORWARD);
 
         telemetry.addData("Status", "Initialized");
     }
@@ -95,9 +114,9 @@ public class Stars_Telop2 extends OpMode {
          *   Left stick left/right -> strafe left/right
          *   Right stick left/right -> turn left/right
          */
-        double forward = -gamepad1.left_stick_y;
+        double forward = gamepad1.left_stick_y;
         double strafe = gamepad1.left_stick_x;
-        double turn = gamepad1.right_stick_x;
+        double turn = -gamepad1.right_stick_x;
 
         mecanumDrive(turn, strafe, forward);
 
@@ -109,28 +128,48 @@ public class Stars_Telop2 extends OpMode {
             intakeMotorPower = -1.0; //Change this value to -1.0 for max power outward
         }
         intakeMotor.setPower(intakeMotorPower);
+        intakeMotor2.setPower(intakeMotorPower);
 
         // Launcher (gamepad2): right bumper toggles on/off
         if (gamepad2.rightBumperWasPressed()) {
             launcherPower = (launcherPower == 0.0) ? 0.70 : 0.0; //Change *0.a* : 0.0 to change the power of launcher
         }
         launcher.setPower(launcherPower);
+        launcher2.setPower(launcherPower);
 
         // Intake servo (gamepad2): left bumper toggles backward/forward
         if (gamepad2.leftBumperWasPressed()) {
             intakeState = (intakeState == IntakeState.BACKWARD) ? IntakeState.FORWARD : IntakeState.BACKWARD;
         }
+        if (gamepad2.square) {
+            blockerState = (blockerState == BlockerState.BACKWARD) ? BlockerState.FORWARD : BlockerState.BACKWARD;
+        }
 
         switch (intakeState) {
             case FORWARD:
-                intakeServo.setPosition(SERVO_FORWARD);
+                stinger.setPosition(SERVO_FORWARD);
+                stinger2.setPosition(SERVO_BACKWARD);
                 break;
             case BACKWARD:
-                intakeServo.setPosition(SERVO_BACKWARD);
+                stinger.setPosition(SERVO_BACKWARD);
+                stinger2.setPosition(SERVO_FORWARD);
                 break;
             case STOP:
             default:
-                intakeServo.setPosition(SERVO_STOP);
+                stinger.setPosition(SERVO_STOP);
+                stinger2.setPosition(SERVO_STOP);
+                break;
+        }
+        switch (blockerState) {
+            case FORWARD:
+                blocker.setPosition(BLOCK_FORWARD);
+                break;
+            case BACKWARD:
+                blocker.setPosition(BLOCK_BACKWARD);
+                break;
+            case STOP:
+            default:
+                blocker.setPosition(BLOCK_STOP);
                 break;
         }
 
@@ -146,18 +185,18 @@ public class Stars_Telop2 extends OpMode {
     public void stop() {
     }
 
-    void mecanumDrive(double forward, double strafe, double rotate) {
+    void mecanumDrive(double turn, double strafe, double forward) {
 
         /* The denominator is the largest motor power (absolute value) or 1.
          * This ensures all the powers maintain the same ratio,
          * but only if at least one is out of the range [-1, 1].
          */
-        double denominator = Math.max(Math.abs(forward) + Math.abs(strafe) + Math.abs(rotate), 1);
+        double denominator = Math.max(Math.abs(forward) + Math.abs(strafe) + Math.abs(turn), 1);
 
-        leftFrontPower = (forward + strafe + rotate) / denominator;
-        rightFrontPower = (forward - strafe - rotate) / denominator;
-        leftBackPower = (forward - strafe + rotate) / denominator;
-        rightBackPower = (forward + strafe - rotate) / denominator;
+        leftFrontPower = (forward - strafe + turn) / denominator;
+        rightFrontPower = (forward + strafe - turn) / denominator;
+        leftBackPower = (-forward - strafe - turn) / denominator;
+        rightBackPower = (-forward + strafe + turn) / denominator;
 
         leftFrontDrive.setPower(leftFrontPower);
         rightFrontDrive.setPower(rightFrontPower);
